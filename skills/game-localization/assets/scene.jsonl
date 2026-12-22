@@ -1,0 +1,5 @@
+{"id":"battle.order","source":"Charge","action":"translate","context":"Cavalry command beside Retreat. Orders a rush at the enemy. Use an infinitive like other commands.","locked":[]}
+{"id":"dock.button","source":"Charge","action":"translate","context":"Battery dock button. Restores power to a depleted drone. Use an infinitive.","locked":[]}
+{"id":"dock.confirm","source":"<b>Charge {drone}</b> for {cost} credits?","action":"translate","context":"Confirmation for a single drone. The drone name is a call sign. Cost is always 20 or more. Bold the action and name.","locked":["<b>","</b>"],"movable":["{drone}","{cost}"]}
+{"id":"dock.event","source":"CHARGE_DRONE","action":"keep","context":"Event ID passed to save data. Never displayed."}
+{"id":"vault.word","source":"Charge","action":"hold","context":"Possible password and clue. Need the accepted input list before adapting the puzzle."}

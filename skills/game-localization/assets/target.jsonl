@@ -1,0 +1,3 @@
+{"id":"battle.order","target":"Cargar","note":"Orden de caballería."}
+{"id":"dock.button","target":"Recargar"}
+{"id":"dock.confirm","target":"¿<b>Recargar {drone}</b> por {cost} créditos?"}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Localization"
+  short_description: "Localize games with saved progress and automatic agent failover"
+  default_prompt: "Use $game-localization to check official support, resume unfinished work and switch approved agents on quota exhaustion while preserving terminology."
