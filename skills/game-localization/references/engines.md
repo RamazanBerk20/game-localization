@@ -48,3 +48,12 @@ Verified on *Alan Wake 2* for Windows.
 - The interface is web based. Its stylesheets and scripts are in the main `base-generic` archives and link keys to elements through names such as `ui_loc_<KEY>`. Use them to find capitals and to see where a key is shown.
 - In-world signs are textures. A game option can show subtitles for them.
 - A launcher repair or game update restores the original archives. Check hashes before installing again.
+
+## Disrupt
+
+Verified on *Watch_Dogs* (2014) for Windows. These notes cover only the `.loc` text files.
+
+- Text is split into blocks, sub-blocks and groups of 64 consecutive IDs, compressed with a dictionary of character pairs. Each sub-block gives its first ID and span.
+- A sub-block starts with a table of 16-bit group offsets for every group **except the first**, which begins right after the table. In that table, zero means an empty group. A sub-block with a single group has no table, so its first group starts at offset zero and is valid. Treating that zero as empty drops the whole sub-block. This caused the failure described in [Pitfalls](pitfalls.md#a-reader-that-silently-skips-text).
+- Each language divides its IDs into different sub-blocks, so a skipping reader loses different IDs in each one.
+- After decoding a group, the position must reach the start of the next group. The last code may run one byte past it.

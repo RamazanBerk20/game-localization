@@ -41,8 +41,8 @@ Before dispatch, record the assignment and reserve quota. Map roles to available
 
 ## 4. Tooling agent • reconstruct the game context
 
-- Inspect a safe copy or the supplied export. Trace a few representative strings from storage through lookup, state changes, formatting and rendering. Find the actual editable sources, fallback chain and supported import path. Preserve originals and unrelated edits. Verify a no-change round trip before bulk writes when import is in scope.
-- Before choosing an import path or parsing game archives, read [Pitfalls from finished projects](references/pitfalls.md). For Unreal Engine or Northlight games, also read [Engine notes](references/engines.md). Limit memory for every parser. Test early that the game loads the patch, using one visible string.
+- Inspect a safe copy or the supplied export. Trace a few representative strings from storage through lookup, state changes, formatting and rendering. Find the actual editable sources, fallback chain and supported import path. Preserve originals and unrelated edits. Verify a no-change round trip before bulk writes when import is in scope. **Before extracting with a custom or adapted parser, prove that it reads everything**: account for every byte and compare string counts and IDs across all official languages. A round trip through the same parser cannot reveal text it skips.
+- Before choosing an import path or parsing game archives, read [Pitfalls from finished projects](references/pitfalls.md). For Unreal Engine, Northlight or Disrupt games, also read [Engine notes](references/engines.md). Limit memory for every parser. Test early that the game loads the patch, using one visible string.
 - Read [Context and handoff](references/context.md) for the extraction, decision and review rules. Build a workspace containing a reversible ID map, a game and locale brief, a glossary, read-only context and editable target batches. Include sample rendered values and test instructions. Give translators only pending IDs and minimal read-only context. Keep the complete manifest separate.
 - Classify each unit as **translate**, **keep** or **hold**. Translate visible prose within mixed records. Lock all functional syntax. Trace ambiguous or shared uses before editing. Keep holds out of import and report the evidence needed to resolve them.
 - For an update, pilot only affected content. For a first localization, pilot a small, representative scene and UI flow through translation, review and available import checks. Correct extraction, voice or formatting issues before scaling.
@@ -59,9 +59,9 @@ Read the target scene in play order, then compare with source, condition, screen
 
 ## 7. Tooling agent • validate and deliver
 
-Check coverage and protected syntax using project tools or the optional `scripts/check_batch.py` described in [the batch contract](references/batches.md). Parse and re-extract the staged result. Compare against intended edits by ID and verify untouched fields. Exercise the actual locale in game when available. Check fonts, direction, wrapping, automatic capitals, timings, choices, dynamic values and fallback behavior.
+Check coverage and protected syntax using project tools or the optional `scripts/check_batch.py` described in [the batch contract](references/batches.md). Parse and re-extract the staged result. Compare against intended edits by ID and verify untouched fields. Stop the build if any string that has text in the original would become blank. Exercise the actual locale in game when available. Check fonts, direction, wrapping, automatic capitals, timings, choices, dynamic values and fallback behavior.
 
-Before reporting a full localization as complete, run the whole-game audit in [Pitfalls](references/pitfalls.md). Complete batches do not prove complete extraction. Look for tables outside the main localization files, leftovers of the replaced language and text drawn as images.
+Before reporting a full localization as complete, run the whole-game audit in [Pitfalls](references/pitfalls.md). Complete batches do not prove complete extraction. Look for text the parser skipped, tables outside the main localization files, leftovers of the replaced language and text drawn as images.
 
 For a localization project, save each validated, accepted build as a new baseline with full sources, approved targets and versioned terminology. Keep earlier snapshots for rollback.
 

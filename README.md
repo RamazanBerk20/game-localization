@@ -25,8 +25,8 @@ The same English label can have very different meanings. In the included [game e
 | [Manage quotas](skills/game-localization/references/models.md) | Choose approved models for the language pair, budget by role and preserve review capacity. |
 | [Switch agents](skills/game-localization/references/failover.md) | On confirmed quota exhaustion, try another approved agent with independent capacity, then a qualified local model. Carry the same scene context, glossary and style across the handoff. |
 | [Validate translations](skills/game-localization/references/batches.md) | Check IDs, placeholders, protected text and declared byte limits before import. Verify meaning and layout in context. |
-| [Avoid known pitfalls](skills/game-localization/references/pitfalls.md) | Find missed text, fix automatic capitals, diagnose ignored patches and handle large archives safely. |
-| [Use engine notes](skills/game-localization/references/engines.md) | Start from verified file formats and loading paths for Unreal Engine 4.27 and Northlight. |
+| [Avoid known pitfalls](skills/game-localization/references/pitfalls.md) | Find text the parser skipped, fix automatic capitals, diagnose ignored patches and handle large archives safely. |
+| [Use engine notes](skills/game-localization/references/engines.md) | Start from verified file formats and loading paths for Unreal Engine 4.27, Northlight and Disrupt. |
 
 ## Run the example
 

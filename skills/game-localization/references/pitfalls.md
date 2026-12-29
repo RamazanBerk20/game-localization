@@ -1,6 +1,35 @@
 # Pitfalls from finished projects
 
-Failures met while building full Turkish localizations of two large PC games. Read the first three sections before building, the audit before calling a translation complete and the last before scanning large archives. For container and engine details, see [Engine notes](engines.md).
+Failures met while building full Turkish localizations of four large PC games. Read the first four sections before building, the audit before calling a translation complete and the last before scanning large archives. For container and engine details, see [Engine notes](engines.md).
+
+## A reader that silently skips text
+
+**Symptom** — Blank menu rows, missing subtitles or empty objectives in game, while every file check passes. This can happen in any game whose text files are read by a parser written or adapted for the project. In one game a self-written reader skipped every small text block, 5,075 of 40,536 strings in the main table. Round trip, build comparison and read-back all passed, because they used the same reader. The builder then wrote the skipped strings as empty. Only a screenshot from the user exposed it.
+
+**A round trip through your own parser cannot find text that the parser never saw.** Before extracting strings, prove coverage with checks that do not depend on its result:
+
+1. **Account for every byte.** Record the range each read step consumes, including headers, tables, lengths and dictionaries, then list what is left. Explain every gap. Alignment padding is a few bytes. Anything longer is unread data. Overlapping ranges also need an explanation.
+
+   ```python
+   def unread(size, spans):
+       """byte ranges no reader step consumed; spans = [(start, end)]"""
+       end, gaps = 0, []
+       for a, b in sorted(spans):
+           if a > end: gaps.append((end, a))
+           end = max(end, b)
+       return gaps + ([(end, size)] if end < size else [])
+   ```
+
+   On the faulty reader above this reported 511 gaps with 74,283 bytes. After the fix only padding remained. Checking only that parsing ends at the end of the file is enough for purely sequential formats, not for formats that jump through offsets.
+2. **Compare the text counts and IDs of all official languages.** Full translations of one build normally share nearly the same IDs. If each language lacks a different set, suspect the reader, since its skips follow the layout of each file. A gap shared by several languages is more likely real. Explain either kind before continuing.
+3. **Compare with declared counts** in headers, indexes and group sizes when the format has them.
+4. **Test the smallest and largest cases** — one-item groups, first and last items, empty strings, very long strings and characters outside the usual range. An offset of zero, an empty marker or a missing table can mean "nothing here" in one case and "starts right here" in another.
+
+Never `continue` past, catch or filter unexpected data in a reader without counting and reporting it. Treat these signs as reader bugs until disproved: IDs that exist in the slot but not in English, a source string that seems lost, known on-screen text that a search cannot find.
+
+Make the builder stop if a string is nonblank in the original slot and blank in the result, or if the ID sets differ. Report strings that are blank in the slot but have text in English or other languages. They stay empty in game exactly as in the official version of that slot, unless the format allows adding them.
+
+**When the reader was wrong after translation has started** — Fix it, repeat the checks for every file and language, then compare the new ID and source sets with the saved ones. Keep existing IDs and approved translations. Append only the newly found strings as new batches. Replace translations made from a fallback language if the real source has now appeared. Rebuild and reinstall if a faulty build was delivered, and tell the user what was missing. Check other projects made with the same reader or habit.
 
 ## Replacing an existing language slot
 
@@ -39,11 +68,12 @@ Test the function with one string that contains a name, a suffix, a tag, a place
 
 Batches prove that every *extracted* string has a result. They do not find text that extraction missed. Run this separately before reporting completion.
 
-1. **Compare built targets with the source.** Group identical values and read every unique one. Expect names, exclamations, codes and developer placeholders. Anything else is a miss. Also compare with the original text of the replaced slot to find leftovers in that language.
-2. **Look for partly translated lines.** Search targets for common source-language function words, then exclude retained names and titles.
-3. **Compare every table with the package listing.** Search asset names for subtitles, captions, string tables, credits, recap videos and DLC. A recap video can keep its subtitles in a separate table that the main localization file never mentions.
-4. **Check unusual values against other official languages.** If all of them keep the same placeholder or English text, the line is probably unused or deliberately retained.
-5. **Separate text drawn as an image.** Signs, posters and graffiti are often textures and explain many reports that a game is only partly translated. Look for an option that subtitles them, since it may be off by default.
+1. **Prove that extraction was complete.** Repeat the coverage checks from [A reader that silently skips text](#a-reader-that-silently-skips-text) on the original and the installed files, and count strings that became blank. Zero is the only accepted result.
+2. **Compare built targets with the source.** Group identical values and read every unique one. Expect names, exclamations, codes and developer placeholders. Anything else is a miss. Also compare with the original text of the replaced slot to find leftovers in that language.
+3. **Look for partly translated lines.** Search targets for common source-language function words, then exclude retained names and titles.
+4. **Compare every table with the package listing.** Search asset names for subtitles, captions, string tables, credits, recap videos and DLC. A recap video can keep its subtitles in a separate table that the main localization file never mentions.
+5. **Check unusual values against other official languages.** If all of them keep the same placeholder or English text, the line is probably unused or deliberately retained.
+6. **Separate text drawn as an image.** Signs, posters and graffiti are often textures and explain many reports that a game is only partly translated. Look for an option that subtitles them, since it may be off by default.
 
 Do not count a string as translated because it differs from the source, or as missed because it matches. Report which groups were left in the source language and why. Do not reproduce or translate copyrighted song lyrics. Legal agreements should normally stay in an official language, with only their titles and buttons localized.
 
@@ -62,4 +92,4 @@ A wrong record size once turned random bytes into huge string lengths, and one s
 - Check every length and offset against the file size before allocating. Assert that parsing ends exactly at the expected offset.
 - Search multi-gigabyte files in fixed-size chunks with a small overlap. Never load them whole.
 - A search with no result in a compressed archive proves nothing. LZ4 literals can still show fragments such as `uppercase` in raw data, which helps locate the right block. Decompress it before drawing conclusions.
-- Confirm a guessed structure with an unchanged round trip that reproduces the original bytes.
+- Confirm a guessed structure with an unchanged round trip that reproduces the original bytes. If the writer lays out or compresses data differently, the bytes cannot match and comparing parsed strings proves little, so use the [coverage checks](#a-reader-that-silently-skips-text).
